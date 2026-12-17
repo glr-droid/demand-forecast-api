@@ -1,0 +1,4 @@
+StockCode,units_last_1m,units_last_3m,units_last_6m,units_same_q_last_year,n_orders_3m,n_customers_3m,avg_qty_per_line_3m,price,product_age_days,days_since_last_sale,return_rate,predicted_units_next_3m,actual_units_next_3m
+90116,3.0,18.0,28,17.0,15.0,1.0,1.2,2.46,575,1,0.0,8.4,9.0
+22133,6.0,80.0,321,569.0,20.0,5.0,4.0,1.63,638,0,0.005449591280653951,111.2,241.0
+21218,235.0,474.0,1135,561.0,84.0,37.0,5.690476190476191,3.75,638,0,0.011181434599156118,507.2,472.0

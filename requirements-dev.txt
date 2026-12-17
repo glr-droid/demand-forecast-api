@@ -1,0 +1,4 @@
+# Libraries only needed to run the tests (not needed to run the API)
+-r requirements.txt
+pytest==9.2.0
+httpx2==2.18.1
