@@ -1,8 +1,10 @@
-"""API that serves the demand model from Assignment #1."""
+## Assignment 2: API for predicting product demand (units sold in the next 3 months) with the model from Assignment #1.
 import logging
+import os
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.security import APIKeyHeader
 
 from app.model_utils import FEATURES, TRAINING_MAX, load_model
 from app.schemas import ProductFeatures
@@ -20,13 +22,26 @@ except Exception as e:
     model = None
     logger.error(f"Model could not be loaded: {e}")
 
+## API key security: the key is read from the API_KEY environment variable (if it is not set, no key is required)
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+def check_api_key(api_key: str | None = Security(api_key_header)):
+    expected_key = os.getenv("API_KEY")
+    if expected_key and api_key != expected_key:
+        raise HTTPException(status_code=401, detail="Invalid or missing API key. Send it in the X-API-Key header.")
+
+## Home page with links to the documentation and health check
+@app.get("/")
+def home():
+    return {"message": "Product Demand Forecast API", "docs": "/docs", "health": "/health"}
+
 ## Checking that the API is running and the model is loaded
 @app.get("/health")
 def health():
     return {"status": "ok", "model_loaded": model is not None}
 
-## Predicting units sold in the next 3 months for one product
-@app.post("/predict")
+## Predicting units sold in the next 3 months for one product (requires the API key)
+@app.post("/predict", dependencies=[Depends(check_api_key)])
 def predict(product: ProductFeatures):
     if model is None:
         raise HTTPException(status_code=503, detail="Model is not available. Check that models/demand_model.pkl exists.")

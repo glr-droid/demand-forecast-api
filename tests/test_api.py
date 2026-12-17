@@ -97,4 +97,17 @@ def test_value_above_training_range_gives_warning():
     response = client.post("/predict", json=product)
     assert response.status_code == 200
     assert len(response.json()["warnings"]) == 1
+
+    
+## ---------- Security: API key ----------
+def test_predict_without_api_key_is_rejected(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
+    response = client.post("/predict", json=VALID_PRODUCT)
+    assert response.status_code == 401
+
+
+def test_predict_with_correct_api_key(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
+    response = client.post("/predict", json=VALID_PRODUCT, headers={"X-API-Key": "test-key"})
+    assert response.status_code == 200
     
